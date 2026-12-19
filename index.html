@@ -1,132 +1,350 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NEUROFRAME — портфолио AI-креаторов</title>
-  <style>
-    *{box-sizing:border-box}
-    :root{color-scheme:dark;--bg:#141513;--ink:#f4f0e7;--lime:#ccd495;--lav:#c9b9fa}
-    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-    main,header,footer{width:min(1060px,92%);margin:auto}
-    header,footer,.row,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-    header,footer{justify-content:space-between;padding:20px 0}
-    header b{letter-spacing:.13em}small,footer{color:#b8b8ae}
-    .pill,button,select{border:1px solid #55574f;border-radius:99px;padding:9px 15px}
-    button,select,textarea{font:inherit;color:inherit;background:#252621}
-    button{cursor:pointer}button:hover{border-color:var(--lav)}
-    :focus-visible{outline:3px solid var(--lav);outline-offset:3px}
-    .hero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;
-      min-height:370px;padding:clamp(24px,5vw,60px);display:grid;align-content:end}
-    .hero:before,.hero:after{content:"";position:absolute;inset:0;z-index:-1}
-    .hero:after{background:linear-gradient(90deg,#10120def,transparent 105%)}
-    .hero:before,.art-0{background:radial-gradient(ellipse at 74% 50%,#20211b 0 13%,#cbc4a2 14%,#5b6150 21%,#c9bfaa 29%,#32372b 45%,#656957 70%)}
-    .art-1{background:repeating-radial-gradient(ellipse at 25% 120%,#2f3229 0 15px,#929775 18px,#dfd8af 24px,#42463b 40px)}
-    .art-2{background:repeating-linear-gradient(115deg,#292532 0 10px,#877999 11px,#d4bfd7 13px,#39313c 17px)}
-    h1{font-size:clamp(52px,9vw,104px);letter-spacing:-.08em;line-height:.88;margin:24px 0 12px}
-    h2{font-size:32px;letter-spacing:-.04em;margin:28px 0 12px}
-    h3,p{margin:8px 0 16px}.hero .pill{justify-self:start;background:#24271cbf}
-    .action,button[aria-pressed=true]{background:var(--lav);color:#201b28;border-color:transparent}
-    .hero button{justify-self:start;background:var(--lime);color:#22271a}
-    .filters{margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:15px}
-    .card{padding:0;text-align:left;overflow:hidden;border-radius:18px;background:#20211e}
-    .art{height:135px}.copy{padding:16px}.copy strong{display:block;font-size:22px}
-    dialog{width:min(510px,92%);max-height:88dvh;overflow:auto;border:1px solid #55574f;
-      border-radius:20px;background:#20211e;color:var(--ink);padding:24px}
-    dialog::backdrop{background:#000b}.close{float:right}.detail-art{height:110px;border-radius:12px;margin:16px 0}
-    textarea{display:block;width:100%;min-height:128px;padding:12px;border-radius:12px;margin:12px 0}
-    footer{font-size:13px}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#181916">
+<title>NEUROFRAME — Creator Index</title>
+<style>
+:root{
+  --bg:#181916;--ink:#f4efe5;--paper:#e8e3d7;--dark:#20221b;
+  --olive:#515e36;--lime:#d3e797;--lav:#d7afe1;--muted:#c2c3b7;
+  --line:#ffffff25;--r:30px;
+  --portrait:url("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85");
+  --orbit:url("https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1500&q=85");
+  --fold:url("https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1000&q=85");
+  --sound:url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1000&q=85");
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(145deg,#50474360,#181916ef 58%),radial-gradient(ellipse at 18% 4%,#846f66,transparent 64%)}
+button,input,select,textarea{font:inherit}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+button{cursor:pointer;color:inherit;background:none;border:0}
+button:focus-visible,a:focus-visible,:is(input,select,textarea):focus-visible{outline:3px solid #9e74de;outline-offset:3px}
+button{transition:transform .18s,background .18s}
+button:active{transform:scale(.98)}
+@media(hover:hover){button:hover{filter:brightness(1.07)}}
+a{color:inherit}
+.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
+header,footer,.row,.between,.filters,.tabs{display:flex;align-items:center;gap:10px}
+.between,header,footer{justify-content:space-between}
+header{min-height:82px}
+.brand{font-size:17px;letter-spacing:.13em;font-weight:950}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.muted,footer{color:var(--muted)}
+.pill,.btn,.chip,.tag{border-radius:999px}
+.btn,.chip,.pill{padding:10px 16px;font-weight:700;font-size:14px}
+.btn,.chip{min-height:44px}
+.pill,.chip{border:1px solid var(--line)}
+.tag{display:inline-block;background:var(--paper);color:var(--dark);padding:6px 12px;font-size:11px;font-weight:850}
+.lav{background:var(--lav);color:#231b24}.lime{background:var(--lime);color:#1d2614}
+.layout{display:grid;grid-template-columns:minmax(285px,.82fr) minmax(0,1.58fr);gap:22px;align-items:start}
+.panel,.hero,.card,dialog{border-radius:var(--r)}
+.panel{background:var(--paper);padding:8px;color:var(--dark);box-shadow:0 14px 44px #0002}
+.portrait{position:relative;isolation:isolate;overflow:hidden;min-height:490px;border-radius:24px;
+  display:flex;flex-direction:column;justify-content:space-between;padding:20px;background:#776757}
+.portrait:before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#221c14ad,transparent 72%),var(--portrait) center 36%/cover no-repeat}
+.panelhead{display:flex;justify-content:space-between;align-items:center;color:#fff}
+.formarea{display:grid;gap:9px}
+.tabs{justify-self:center;background:#657344;padding:4px;border-radius:99px;gap:0}
+.tabs button{min-height:38px;padding:5px 16px;border-radius:99px;color:white;font-size:13px;font-weight:750}
+.tabs button[aria-pressed=true]{background:var(--lime);color:var(--dark)}
+.field,textarea,select{width:100%;border:1px solid #27292050;border-radius:16px;padding:12px 14px;color:#171816;background:#ede9dff2}
+.formarea .field,.formarea select{border-radius:99px;background:#f3f0e0df}
+.formarea .btn{font-size:17px;font-weight:900;text-transform:uppercase}
+.footnote{padding:14px 16px 8px;text-align:center;font-size:12px}
+.footnote p{margin:0 0 6px}
+.linkbtn{text-decoration:underline;text-underline-offset:3px;padding:8px}
+.hero{overflow:hidden;border:1px solid #ffffff20;background:#12140f;padding:8px}
+.visual{position:relative;isolation:isolate;min-height:370px;overflow:hidden;border-radius:23px;padding:22px;
+  display:flex;flex-direction:column;justify-content:space-between}
+.visual:before,.art{background-color:#465043;background-image:var(--pic);background-size:cover;background-position:center}
+.visual:before{content:"";position:absolute;inset:0;z-index:-1;
+  background-image:linear-gradient(0deg,#131810e6,transparent 76%),var(--pic)}
+.visual h1{margin:44px 0 0;font-size:clamp(70px,8.8vw,138px);line-height:.83;letter-spacing:-.085em;font-weight:950;text-transform:uppercase}
+.visual p{margin:14px 0 0}
+.round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#24251fbf;color:white;border:1px solid #ffffff58;font-size:20px}
+.strip{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;margin-top:7px;
+  background:var(--olive);border-radius:22px;padding:8px 14px 8px 8px;color:#fff}
+.strip .art{height:82px;border-radius:16px}
+.strip strong{display:block;font-size:20px;letter-spacing:-.04em}
+.strip .round{background:var(--lime);color:var(--dark);border:0}
+.catalog{margin-top:36px}
+h2{font-size:clamp(30px,4vw,52px);line-height:1.04;letter-spacing:-.06em;margin:8px 0 14px}
+.filters{flex-wrap:wrap;margin:15px 0}.chip[aria-pressed=true]{background:var(--paper);color:var(--dark)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{text-align:left;padding:0;overflow:hidden;background:#242620;border:1px solid var(--line)}
+.card .art{height:clamp(135px,17vw,225px)}
+.card .text{padding:15px 18px}.card strong{display:block;font-size:23px;letter-spacing:-.045em}
+footer{padding:28px 0;font-size:12px;flex-wrap:wrap}
+dialog{width:min(520px,calc(100% - 24px));max-height:88dvh;overflow:auto;background:#252720;color:var(--ink);
+  border:1px solid #ffffff36;padding:22px;box-shadow:0 20px 90px #0007}
+dialog[open]{animation:rise .24s ease-out}
+dialog::backdrop{background:#0c0e0bc9}
+dialog .art{height:160px;border-radius:18px;margin:15px 0}
+dialog h2{font-size:34px;margin-top:16px}
+dialog .btn{margin:3px 4px 3px 0}
+dialog label{display:block;margin:10px 0}
+dialog label input,dialog label select{margin-top:4px}
+textarea{min-height:110px;resize:vertical}
+.notice{font-size:13px;color:var(--muted)}
+.status{min-height:1.4em;font-size:13px}
+.splash{position:fixed;inset:0;z-index:9;background:#171913;display:grid;place-content:center;text-align:center;pointer-events:none;
+  animation:leave .35s .55s forwards}
+.splash b{letter-spacing:.18em}.bar{height:3px;background:var(--lime);margin-top:10px;transform-origin:left;animation:grow .55s ease-out}
+@keyframes leave{to{opacity:0;visibility:hidden}}@keyframes grow{from{transform:scaleX(0)}}
+@keyframes rise{from{transform:translateY(10px);opacity:.65}}
+@media(min-width:1350px){.portrait{min-height:565px}.visual{min-height:435px}}
+@media(min-width:681px) and (max-width:950px){
+  .wrap{width:calc(100% - 32px)}.layout{grid-template-columns:minmax(250px,.9fr) minmax(0,1.15fr);gap:12px}
+  .portrait{padding:14px}.strip{grid-template-columns:64px 1fr auto;gap:8px}.grid{gap:9px}.card .text{padding:12px}
+}
+@media(max-width:680px){
+  .wrap{width:calc(100% - 24px)}header{min-height:62px}.brand{font-size:14px}
+  .layout{display:block}.portrait{min-height:clamp(390px,68svh,640px)}
+  body[data-view="welcome"] #showcase,body[data-view="welcome"] .catalog{display:none}
+  body[data-view="browse"] #welcome{display:none}
+  .visual{min-height:clamp(330px,56svh,540px);padding:16px}.visual h1{font-size:clamp(76px,21vw,115px)}
+  .strip{grid-template-columns:62px 1fr auto;gap:8px}.strip .art{height:64px}
+  .strip strong{font-size:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card{border-radius:18px}.card .art{height:118px}.card .text{padding:10px}
+  .card strong{font-size:18px}.card small{font-size:11px}.catalog{margin-top:26px}.filters{gap:5px}.chip{padding:7px 11px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.splash{display:none}}
+</style>
 </head>
-<body>
-  <header><b>NEUROFRAME</b><small>Независимое демо · v0.1</small></header>
-  <main>
-    <section class="hero">
-      <small class="pill">● Рекомендуем / 001</small>
-      <h1>Silent<br>Orbit.</h1>
-      <p>Спекулятивный AI-клип · Mira Vale</p>
-      <button id="featured">Смотреть кейс ↗</button>
+<body data-view="welcome">
+<div class="splash" aria-hidden="true"><b>NEUROFRAME</b><div class="bar"></div></div>
+
+<header class="wrap">
+  <b class="brand">NEUROFRAME®</b>
+  <button class="pill" id="account">Мой профиль</button>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <aside class="panel" id="welcome">
+      <div class="portrait">
+        <div class="panelhead"><span class="label">Creator access</span><span>✳</span></div>
+        <form class="formarea" id="join">
+          <div class="tabs" aria-label="Режим">
+            <button type="button" id="signup" aria-pressed="true">Регистрация</button>
+            <button type="button" id="login" aria-pressed="false">Вход</button>
+          </div>
+          <input class="field" id="nickname" maxlength="48" placeholder="Твоё творческое имя" aria-label="Твоё творческое имя" required>
+          <select id="specialty" aria-label="Специализация">
+            <option>AI Video</option><option>3D</option><option>Sound Design</option>
+            <option>Music</option><option>AI Art</option><option>Images</option>
+            <option>Motion Design</option><option>NFT</option><option>Creative Coding</option>
+          </select>
+          <button class="btn lav" id="joinbtn">Создать демо-профиль</button>
+        </form>
+      </div>
+      <div class="footnote">
+        <p id="authnote" role="status">Демо без пароля. Данные останутся в этом браузере.</p>
+        <button class="linkbtn" id="skip">Смотреть без регистрации →</button>
+      </div>
+    </aside>
+
+    <section class="hero" id="showcase" aria-label="Рекомендуемый кейс">
+      <div class="visual" id="visual">
+        <div class="between">
+          <button class="round" id="prev" aria-label="Предыдущий кейс">‹</button>
+          <span class="tag">РЕКОМЕНДУЕМ</span>
+          <button class="round" id="next" aria-label="Следующий кейс">›</button>
+        </div>
+        <div><span class="label" id="heroIndex"></span><h1 id="heroTitle"></h1><p id="heroMeta"></p></div>
+      </div>
+      <div class="strip">
+        <div class="art" id="thumb"></div>
+        <div><span class="label">Featured project</span><strong id="stripTitle"></strong><small id="stripAuthor"></small></div>
+        <button class="round" id="openFeatured" aria-label="Открыть рекомендуемый кейс">↗</button>
+      </div>
     </section>
+  </div>
+
+  <section class="catalog" id="catalog">
+    <span class="label muted">Creator index / 001—003</span>
     <h2>Работы креаторов</h2>
-    <div class="filters" id="filters" aria-label="Направления"></div>
-    <section class="grid" id="grid" aria-label="Кейсы"></section>
-  </main>
-  <footer><span>NEUROFRAME / CREATOR INDEX</span><span>Три вымышленных кейса · авторские CSS-обложки</span></footer>
+    <div class="filters" id="filters" aria-label="Фильтр по направлению"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
 
-  <dialog id="panel" aria-labelledby="title">
-    <button class="close" id="close" aria-label="Закрыть">✕</button>
-    <small id="tag"></small><h2 id="title"></h2>
-    <div id="cover" class="detail-art"></div>
-    <strong id="author"></strong><p id="description"></p>
-    <button id="offer" class="action">Предложить сотрудничество ↗</button>
-    <section id="contact" hidden>
-      <label>Язык сообщения
-        <select id="lang">
-          <option value="ru">Русский</option><option value="en">English</option>
-          <option value="es">Español</option><option value="zh">简体中文</option>
-          <option value="fr">Français</option>
-        </select>
-      </label>
-      <textarea id="message" aria-label="Черновик сообщения"></textarea>
-      <button id="copy" class="action">Скопировать сообщение</button>
-      <p><small id="status" role="status"></small></p>
-    </section>
-  </dialog>
+<footer class="wrap"><b>NEUROFRAME / DEMO 02</b><span>Демо-кейсы · Фотографии: Unsplash</span></footer>
 
-  <script>
-    const $ = id => document.getElementById(id);
-    const works = [
-      {name:'Silent Orbit',type:'AI Video',author:'Mira Vale',role:'Режиссура и монтаж',
-       text:'Концепт клипа о заброшенной орбитальной станции. Мира разработала раскадровку и собрала историю вокруг одного повторяющегося кадра.'},
-      {name:'Fold Studies',type:'3D',author:'Lev North',role:'Арт-дирекшн и 3D',
-       text:'Исследование складок и матовых материалов для предметной кампании. Лев отвечал за геометрию, свет и композицию.'},
-      {name:'Glass Frequency',type:'Sound Design',author:'Aya Field',role:'Звуковой дизайн',
-       text:'Звуковая концепция для короткометражки: звон стекла превращается в ритм города. Ая разработала палитру шумов и переходы между сценами.'}
-    ];
-    let active = 0;
-    function render(filter) {
-      $('grid').replaceChildren();
-      for (const b of $('filters').children) b.setAttribute('aria-pressed',b.textContent===filter);
-      works.forEach((w,i)=>{
-        if(filter!=='Все' && filter!==w.type) return;
-        const b=document.createElement('button');
-        b.className='card';
-        b.innerHTML=`<div class="art art-${i}"></div><div class="copy"><small>${w.type}</small><strong>${w.name}</strong>${w.author} ↗</div>`;
-        b.onclick=()=>openCase(i);
-        $('grid').append(b);
-      });
+<dialog id="modal" aria-labelledby="mtitle">
+  <div class="between"><span class="label muted" id="eyebrow"></span><button class="round" id="close" aria-label="Закрыть">×</button></div>
+  <h2 id="mtitle"></h2><div id="content"></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const works=[
+  {id:'silent-orbit',name:'Silent Orbit',type:'AI Video',author:'Mira Vale',pic:'var(--orbit)',role:'Режиссура · AI-видео · Монтаж',
+   bio:'Создаёт короткие фильмы на стыке научной фантастики и fashion-видео.',
+   story:'Концепт клипа о заброшенной орбитальной станции. Мира выстроила раскадровку вокруг одного повторяющегося кадра: свет медленно покидает иллюминатор.'},
+  {id:'fold-studies',name:'Fold Studies',type:'3D',author:'Lev North',pic:'var(--fold)',role:'Арт-дирекшн · 3D · Свет',
+   bio:'Работает с архитектурными формами, предметным дизайном и процедурными материалами.',
+   story:'Исследование складок для предметной кампании. Лев разработал геометрию, настроил матовый материал и поставил свет так, чтобы рельеф читался без цвета.'},
+  {id:'glass-frequency',name:'Glass Frequency',type:'Sound Design',author:'Aya Field',pic:'var(--sound)',role:'Полевые записи · Саунд-дизайн',
+   bio:'Собирает звуковые миры из полевых записей и синтезированных текстур.',
+   story:'Концепция звука для короткометражки: звон стекла постепенно превращается в городской ритм. Ая спроектировала палитру шумов и переходы между сценами.'}
+];
+const channels=['Telegram','Instagram','VK'];
+const key='neuroframe.profile.v2';
+let me=null,featured=0,mode='signup';
+try{const v=JSON.parse(localStorage.getItem(key));if(v&&typeof v.name==='string')me=v}catch{}
+function save(p){
+  try{localStorage.setItem(key,JSON.stringify(p));me=p;return true}
+  catch{return false}
+}
+function el(tag,text,cls){
+  const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n
+}
+function button(text,fn,cls='btn lav'){
+  const b=el('button',text,cls);b.type='button';b.onclick=fn;return b
+}
+function art(node,pic){node.style.setProperty('--pic',pic)}
+function browse(scroll=false){
+  document.body.dataset.view='browse';
+  if(scroll)$('showcase').scrollIntoView({block:'start'})
+}
+function showHero(i){
+  featured=(i+works.length)%works.length;const w=works[featured];
+  art($('visual'),w.pic);art($('thumb'),w.pic);
+  $('heroTitle').replaceChildren();
+  const words=w.name.split(' ');$('heroTitle').append(words[0],el('br'),words.slice(1).join(' '));
+  $('heroIndex').textContent=`Issue 0${featured+1} / Digital portfolio`;
+  $('heroMeta').textContent=w.type+' / '+w.author;
+  $('stripTitle').textContent=w.name;$('stripAuthor').textContent='Кейс автора '+w.author
+}
+function filter(type){
+  $('grid').replaceChildren();
+  for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent===type));
+  for(const w of works.filter(w=>type==='Все'||w.type===type)){
+    const b=button('',()=>showCase(w),'card'),image=el('div',undefined,'art'),text=el('div',undefined,'text');
+    art(image,w.pic);text.append(el('small',w.type,'label muted'),el('strong',w.name),el('small',w.author+' ↗'));
+    b.append(image,text);$('grid').append(b)
+  }
+}
+for(const t of ['Все',...works.map(w=>w.type)])$('filters').append(button(t,()=>filter(t),'chip'));
+$('prev').onclick=()=>showHero(featured-1);$('next').onclick=()=>showHero(featured+1);
+$('openFeatured').onclick=()=>showCase(works[featured]);
+function panel(tag,title){
+  $('eyebrow').textContent=tag;$('mtitle').textContent=title;$('content').replaceChildren();
+  if(!$('modal').open)$('modal').showModal();
+  $('modal').scrollTop=0;$('close').focus({preventScroll:true});return $('content')
+}
+$('close').onclick=()=>$('modal').close();
+function showCase(w){
+  const box=panel('Project / '+w.type,w.name),image=el('div',undefined,'art');art(image,w.pic);
+  box.append(image,el('strong',w.author+' · '+w.role),el('p',w.story),
+    button('Профиль автора ↗',()=>showAuthor(w),'btn pill'),
+    button('Предложить сотрудничество',()=>contact(w.author,w)))
+}
+function showAuthor(w){
+  const box=panel('Creator profile',w.author);
+  box.append(el('span',w.type,'tag'),el('p',w.bio),el('small','Избранный проект','label muted'),
+    el('h3',w.name),button('Открыть кейс ↗',()=>showCase(w),'btn pill'),
+    button('Предложить сотрудничество',()=>contact(w.author)))
+}
+function myProfile(){
+  if(!me){welcome();return}
+  const box=panel('Локальный профиль',me.name);
+  box.append(el('span',me.type,'tag'),el('p','Это предпросмотр. Профиль ещё не опубликован в интернете.','notice'),
+    button('Настроить контакты',editContacts),button('Проверить связь ↗',()=>contact(me.name,null,me.contacts||{}),'btn pill'))
+}
+function editContacts(){
+  const box=panel('Profile settings','Твои контакты'),form=el('form'),inputs={};
+  form.append(el('p','Введи имя аккаунта без @, не полную ссылку. Пустой канал не будет показан.','notice'));
+  for(const ch of channels){
+    const label=el('label',ch),input=el('input',undefined,'field');
+    input.value=me.contacts?.[ch]||'';input.maxLength=64;input.placeholder={Telegram:'username',Instagram:'username',VK:'id12345 или username'}[ch];
+    label.append(input);form.append(label);inputs[ch]=input
+  }
+  const submit=el('button','Сохранить','btn lime'),status=el('p','','status');status.setAttribute('role','status');
+  form.append(submit,status);box.append(form);
+  form.onsubmit=e=>{
+    e.preventDefault();const contacts={};
+    for(const ch of channels){
+      const v=inputs[ch].value.trim().replace(/^@/,'');
+      if(v&&!/^[a-zA-Z0-9_][a-zA-Z0-9_.]{0,63}$/.test(v)){status.textContent='Проверь имя аккаунта: '+ch;inputs[ch].focus();return}
+      if(v)contacts[ch]=v
     }
-    for(const f of ['Все',...works.map(w=>w.type)]){
-      const b=document.createElement('button'); b.textContent=f;
-      b.onclick=()=>render(f); $('filters').append(b);
+    if(save({...me,contacts}))myProfile();else status.textContent='Браузер не разрешил сохранить данные.'
+  }
+}
+function contact(name,w=null,contacts=null){
+  const box=panel('Collaboration','Предложить сотрудничество');
+  const lang=el('select'),area=el('textarea'),status=el('p','','status');
+  lang.setAttribute('aria-label','Язык сообщения');area.setAttribute('aria-label','Черновик сообщения');status.setAttribute('role','status');
+  for(const [v,t] of Object.entries({ru:'Русский',en:'English',es:'Español',zh:'简体中文',fr:'Français'})){
+    const opt=el('option',t);opt.value=v;lang.append(opt)
+  }
+  function draft(){
+    const item=w?'«'+w.name+'»':null;
+    area.value={
+      ru:`Привет, ${name}! Мне понравились ${item?'твоя работа '+item:'твои работы'} в NEUROFRAME. Хочу предложить сотрудничество. Обсудим идею?`,
+      en:`Hi ${name}! I loved ${item||'your work'} on NEUROFRAME. I'd love to collaborate. Can I share an idea?`,
+      es:`¡Hola, ${name}! Me encantó ${item||'tu trabajo'} en NEUROFRAME. ¿Hablamos de una colaboración?`,
+      zh:`你好，${name}！我很喜欢你在 NEUROFRAME 上的作品${item||''}。可以聊聊合作吗？`,
+      fr:`Bonjour ${name} ! J’ai adoré ${item||'ton travail'} sur NEUROFRAME. On parle d’une collaboration ?`
+    }[lang.value];
+    if(w)area.value+='\n'+location.href.split('#')[0]+'#'+w.id
+  }
+  lang.onchange=draft;draft();
+  box.append(el('p',contacts?'Сначала скопируй текст, затем выбери канал. Отправка — только вручную.':'Это демоавтор. Можно подготовить сообщение, но реального получателя нет.','notice'),
+    lang,area,button('Скопировать сообщение',async()=>{
+      try{await navigator.clipboard.writeText(area.value);status.textContent='Скопировано. Ничего не отправлено.'}
+      catch{area.focus();area.select();status.textContent='Текст выделен — скопируй вручную.'}
+    }),status);
+  if(contacts){
+    const base={Telegram:'https://t.me/',Instagram:'https://www.instagram.com/',VK:'https://vk.com/'};
+    for(const ch of channels){
+      if(!contacts[ch])continue;
+      const link=el('a',ch+' ↗','btn pill');link.href=base[ch]+encodeURIComponent(contacts[ch]);
+      link.target='_blank';link.rel='noopener noreferrer';link.style.display='inline-block';box.append(link)
     }
-    function openCase(i){
-      active=i; const w=works[i];
-      $('tag').textContent=w.type+' / CASE 00'+(i+1);
-      $('title').textContent=w.name; $('author').textContent=w.author+' · '+w.role;
-      $('description').textContent=w.text; $('cover').className='detail-art art-'+i;
-      $('contact').hidden=true; $('offer').hidden=false; $('panel').showModal();
+    if(!Object.keys(contacts).length)box.append(button('Добавить канал',editContacts,'btn pill'))
+  }
+}
+function welcome(){
+  document.body.dataset.view='welcome';$('welcome').scrollIntoView({block:'start'});$('joinbtn').focus({preventScroll:true})
+}
+function setMode(m){
+  mode=m;const entering=m==='login';
+  $('signup').setAttribute('aria-pressed',String(!entering));$('login').setAttribute('aria-pressed',String(entering));
+  $('nickname').hidden=$('specialty').hidden=entering;$('nickname').required=!entering;
+  $('joinbtn').textContent=entering?'Открыть мой профиль':'Создать демо-профиль';
+  $('authnote').textContent=entering?'Вход только в профиль, сохранённый на этом устройстве.':'Демо без пароля. Данные останутся в этом браузере.'
+}
+$('signup').onclick=()=>setMode('signup');$('login').onclick=()=>setMode('login');
+$('skip').onclick=()=>browse(true);$('account').onclick=myProfile;
+$('join').onsubmit=e=>{
+  e.preventDefault();
+  if(mode==='login'){
+    if(!me){$('authnote').textContent='Пока нет профиля. Выбери «Регистрация».';return}
+  }else{
+    if(me){$('authnote').textContent='На устройстве уже есть профиль. Нажми «Вход».';return}
+    const name=$('nickname').value.trim();
+    if(!name){$('authnote').textContent='Введи творческое имя.';return}
+    if(!save({name,type:$('specialty').value,contacts:{}})){
+      $('authnote').textContent='Сохранение недоступно. Можно войти гостем.';return
     }
-    function draft(){
-      const {name:n,author:a}=works[active];
-      $('message').value={
-        ru:`Привет, ${a}! Мне понравился твой проект «${n}» в NEUROFRAME. Хочу предложить сотрудничество. Обсудим идею?`,
-        en:`Hi ${a}! I loved your project “${n}” on NEUROFRAME. I'd love to collaborate. Can I share an idea?`,
-        es:`¡Hola, ${a}! Me encantó tu proyecto «${n}» en NEUROFRAME. Me gustaría colaborar contigo. ¿Te cuento mi idea?`,
-        zh:`你好，${a}！我很喜欢你在 NEUROFRAME 上的作品《${n}》。想和你合作，可以聊聊我的想法吗？`,
-        fr:`Bonjour ${a} ! J’ai adoré ton projet « ${n} » sur NEUROFRAME. J’aimerais collaborer avec toi. On en parle ?`
-      }[$('lang').value];
-      $('status').textContent='Демо: сообщение не отправляется реальному человеку.';
-    }
-    $('featured').onclick=()=>openCase(0);
-    $('close').onclick=()=>$('panel').close();
-    $('offer').onclick=()=>{ $('offer').hidden=true; $('contact').hidden=false; draft(); $('lang').focus(); };
-    $('lang').onchange=draft;
-    $('copy').onclick=async()=>{
-      try{await navigator.clipboard.writeText($('message').value); $('status').textContent='Скопировано. Сообщение не отправлено.';}
-      catch{ $('message').focus(); $('message').select(); $('status').textContent='Текст выделен — скопируй его вручную.'; }
-    };
-    render('Все');
-  </script>
+  }
+  browse();$('account').textContent=me.name;setMode('login');myProfile()
+};
+showHero(0);filter('Все');
+if(me){browse();setMode('login');$('account').textContent=me.name}
+function linkedCase(){const w=works.find(x=>'#'+x.id===location.hash);if(w){browse();showCase(w)}}
+linkedCase();window.addEventListener('hashchange',linkedCase);
+</script>
 </body>
 </html>
