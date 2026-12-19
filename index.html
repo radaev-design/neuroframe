@@ -259,7 +259,7 @@ function myProfile(){
   if(!me){welcome();return}
   const box=panel('Локальный профиль',me.name);
   box.append(el('span',me.type,'tag'),el('p','Это предпросмотр. Профиль ещё не опубликован в интернете.','notice'),
-    button('Настроить контакты',editContacts),button('Проверить связь ↗',()=>contact(me.name,null,me.contacts||{}),'btn pill'))
+    button(readDraft()?'Продолжить черновик ↗':'Создать первый кейс ↗',()=>caseEditor()), button('Настроить контакты',editContacts,'btn pill'), button('Проверить связь ↗',()=>contact(me.name,null,me.contacts||{}),'btn pill'))
 }
 function editContacts(){
   const box=panel('Profile settings','Твои контакты'),form=el('form'),inputs={};
@@ -341,6 +341,157 @@ $('join').onsubmit=e=>{
   }
   browse();$('account').textContent=me.name;setMode('login');myProfile()
 };
+  // NEUROFRAME — редактор одного локального черновика
+const draftKey='neuroframe.case-draft.v1';
+
+function readDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem(draftKey));
+    return d && typeof d.title==='string' ? d : null;
+  }catch{return null}
+}
+
+function draftCover(src){
+  const img=el('img');
+  img.src=src;
+  img.alt='Обложка кейса';
+  img.style.cssText='display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;margin:12px 0';
+  return img
+}
+
+// Уменьшаем обложку на устройстве. Оригинал никуда не отправляется.
+async function shrinkCover(file){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))
+    throw Error('Выбери JPG, PNG или WebP.');
+  if(file.size>10*1024*1024)
+    throw Error('Файл больше 10 МБ. Выбери изображение поменьше.');
+
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();
+    img.src=url;
+    await img.decode();
+
+    const scale=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#252720';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL('image/jpeg',.78)
+  }finally{URL.revokeObjectURL(url)}
+}
+
+function caseEditor(working){
+  const d=working||readDraft()||{
+    title:'',type:me?.type||'AI Video',role:'',story:'',cover:''
+  };
+  const box=panel('Creator studio / 01','Редактор кейса');
+  const form=el('form');
+  const status=el('p','','status');
+  status.setAttribute('role','status');
+  box.append(el('p','Один личный черновик на этом устройстве. Сохрани изменения перед выходом.','notice'),form);
+
+  function field(caption,input){
+    const label=el('label',caption);
+    label.append(input);form.append(label);
+    return input
+  }
+  function textInput(caption,value,placeholder,max){
+    const input=el('input',undefined,'field');
+    input.value=value||'';input.placeholder=placeholder;input.maxLength=max;
+    return field(caption,input)
+  }
+
+  const title=textInput('Название проекта',d.title,'Например, «После сигнала»',90);
+  const type=field('Направление',el('select'));
+  for(const opt of $('specialty').options)type.append(opt.cloneNode(true));
+  type.value=d.type;
+
+  const role=textInput('Твоя роль',d.role,'Например, режиссура и монтаж',140);
+  const story=field('О проекте',el('textarea'));
+  story.placeholder='Какая была задача? Что именно сделал ты?';
+  story.value=d.story||'';story.maxLength=2500;
+
+  const file=el('input',undefined,'field');
+  file.type='file';file.accept='image/jpeg,image/png,image/webp';
+  field('Обложка · JPG, PNG или WebP до 10 МБ',file);
+  const imageBox=el('div');form.append(imageBox);
+  let cover=d.cover||'';
+
+  function paintCover(){
+    imageBox.replaceChildren();
+    if(cover)imageBox.append(draftCover(cover),button('Убрать обложку',()=>{
+      cover='';file.value='';paintCover()
+    },'btn pill'))
+  }
+  paintCover();
+
+  function collect(){
+    return {
+      title:title.value.trim(),type:type.value,role:role.value.trim(),
+      story:story.value.trim(),cover
+    }
+  }
+
+  const preview=button('Предпросмотр ↗',()=>{
+    const data=collect();
+    if(!data.title){status.textContent='Добавь название для предпросмотра.';title.focus();return}
+    previewDraft(data)
+  },'btn pill');
+
+  const saveBtn=button('Сохранить черновик',()=>{
+    const data=collect();
+    if(!data.title){status.textContent='Сначала дай кейсу название.';title.focus();return}
+    try{
+      data.updated=new Date().toISOString();
+      localStorage.setItem(draftKey,JSON.stringify(data));
+      status.textContent='✓ Сохранено в этом браузере. Редактор можно закрыть.'
+    }catch{
+      status.textContent='Не удалось сохранить. Проверь доступ к хранилищу или попробуй без обложки.'
+    }
+  });
+
+  file.onchange=async()=>{
+    const selected=file.files[0];if(!selected)return;
+    file.disabled=preview.disabled=saveBtn.disabled=true;
+    status.textContent='Готовим обложку…';
+    try{
+      cover=await shrinkCover(selected);paintCover();
+      status.textContent='Обложка готова. Нажми «Сохранить черновик».'
+    }catch(err){
+      status.textContent=err instanceof Error && err.name==='Error'
+        ? err.message : 'Не удалось прочитать изображение. Попробуй другой файл.'
+    }finally{
+      file.disabled=preview.disabled=saveBtn.disabled=false;
+      file.value=''
+    }
+  };
+
+  form.append(saveBtn,preview,status);
+  form.onsubmit=e=>{e.preventDefault();if(!saveBtn.disabled)saveBtn.click()};
+  if(!working && d.updated){
+    status.textContent='Последнее сохранение: '+new Date(d.updated).toLocaleString('ru-RU')
+  }
+}
+
+function previewDraft(d){
+  const box=panel('Предпросмотр / Не опубликовано',d.title);
+  if(d.cover)box.append(draftCover(d.cover));
+  box.append(
+    el('span',d.type,'tag'),
+    el('h3',me?.name||'Автор'),
+    el('p',d.role||'Роль пока не указана','notice')
+  );
+  const story=el('p',d.story||'Здесь появится история проекта.');
+  story.style.whiteSpace='pre-wrap';
+  box.append(story,
+    button('← Вернуться к редактированию',()=>caseEditor(d)),
+    el('p','Это вид кейса для посетителя. Предпросмотр ничего не публикует и не сохраняет.','notice')
+  )
+}
 showHero(0);filter('Все');
 if(me){browse();setMode('login');$('account').textContent=me.name}
 function linkedCase(){const w=works.find(x=>'#'+x.id===location.hash);if(w){browse();showCase(w)}}
