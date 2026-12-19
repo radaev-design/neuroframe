@@ -225,7 +225,7 @@ function showHero(i){
   $('heroMeta').textContent=w.type+' / '+w.author;
   $('stripTitle').textContent=w.name;$('stripAuthor').textContent='Кейс автора '+w.author
 }
-function filter(type){
+function renderDemoCards(type){
   $('grid').replaceChildren();
   for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent===type));
   for(const w of works.filter(w=>type==='Все'||w.type===type)){
@@ -259,7 +259,7 @@ function myProfile(){
   if(!me){welcome();return}
   const box=panel('Локальный профиль',me.name);
   box.append(el('span',me.type,'tag'),el('p','Это предпросмотр. Профиль ещё не опубликован в интернете.','notice'),
-    button(readDraft()?'Продолжить черновик ↗':'Создать первый кейс ↗',()=>caseEditor()), button('Настроить контакты',editContacts,'btn pill'), button('Проверить связь ↗',()=>contact(me.name,null,me.contacts||{}),'btn pill'))
+    button(readDraft()?'Продолжить черновик ↗':'Создать первый кейс ↗',()=>caseEditor()),button('Моя витрина ↗',manageShowcase,'btn pill'), button('Настроить контакты',editContacts,'btn pill'), button('Проверить связь ↗',()=>contact(me.name,null,me.contacts||{}),'btn pill'))
 }
 function editContacts(){
   const box=panel('Profile settings','Твои контакты'),form=el('form'),inputs={};
@@ -491,6 +491,122 @@ function previewDraft(d){
     button('← Вернуться к редактированию',()=>caseEditor(d)),
     el('p','Это вид кейса для посетителя. Предпросмотр ничего не публикует и не сохраняет.','notice')
   )
+}
+  // NEUROFRAME — личная витрина
+const showcaseKey='neuroframe.showcase.v1';
+let catalogFilter='Все';
+
+function readShowcase(){
+  try{
+    const item=JSON.parse(localStorage.getItem(showcaseKey));
+    return item && typeof item.title==='string' ? item : null
+  }catch{return null}
+}
+
+// Сохраняем демо-карточки и добавляем свой кейс первым.
+function filter(type){
+  const item=readShowcase();
+  const filters=$('filters');
+
+  // Дополнительный фильтр нужен, если у твоего кейса новое направление.
+  const extraType=item && !works.some(w=>w.type===item.type) ? item.type : null;
+  const oldExtra=filters.querySelector('[data-extra]');
+  if(oldExtra && oldExtra.textContent!==extraType)oldExtra.remove();
+  if(extraType && !filters.querySelector('[data-extra]')){
+    const chip=button(extraType,()=>filter(extraType),'chip');
+    chip.dataset.extra='true';filters.append(chip)
+  }
+
+  const valid=[...filters.children].some(b=>b.textContent===type);
+  catalogFilter=valid?type:'Все';
+  renderDemoCards(catalogFilter);
+
+  const index=document.querySelector('#catalog .label');
+  index.textContent=item?'Creator index / 001—004':'Creator index / 001—003';
+
+  if(!item || (catalogFilter!=='Все' && catalogFilter!==item.type))return;
+
+  const card=button('',()=>showOwnCase(item),'card');
+  const image=el('div',undefined,'art');
+
+  if(item.cover){
+    const img=draftCover(item.cover);
+    img.alt='';
+    img.style.cssText='display:block;width:100%;height:100%;object-fit:cover';
+    image.append(img)
+  }else{
+    image.style.background='linear-gradient(125deg,#515e36,#252720 55%,#76647c)';
+    image.style.display='grid';
+    image.style.placeItems='center';
+    image.append(el('span','NEUROFRAME / ORIGINAL','label'))
+  }
+
+  const text=el('div',undefined,'text');
+  text.append(
+    el('small',item.type+' / Мой кейс','label muted'),
+    el('strong',item.title),
+    el('small',item.author+' ↗')
+  );
+  card.append(image,text);
+  $('grid').prepend(card)
+}
+
+function showOwnCase(item){
+  const box=panel('Личная витрина / '+item.type,item.title);
+  if(item.cover)box.append(draftCover(item.cover));
+  box.append(el('strong',item.author));
+  if(item.role)box.append(el('p',item.role,'notice'));
+  if(item.story){
+    const story=el('p',item.story);
+    story.style.whiteSpace='pre-wrap';
+    box.append(story)
+  }
+  box.append(
+    button('Предложить сотрудничество',()=>contact(item.author,null,me?.contacts||{})),
+    el('p','Локальный просмотр. Этот кейс виден только в данном браузере.','notice')
+  )
+}
+
+function manageShowcase(){
+  const draft=readDraft(),current=readShowcase();
+  const box=panel('Creator studio / 02','Моя витрина');
+  const status=el('p','','status');
+  status.setAttribute('role','status');
+  box.append(
+    el('p',current?'В каталоге: «'+current.title+'».':'Твоего кейса пока нет в каталоге.'),
+    el('p','В каталог попадёт последняя сохранённая версия черновика. Это не публикация в интернете.','notice')
+  );
+
+  if(draft){
+    box.append(
+      el('strong','Черновик: '+draft.title),
+      el('br'),
+      button(current?'Обновить в каталоге':'Добавить в каталог',()=>{
+        try{
+          localStorage.setItem(showcaseKey,JSON.stringify({...draft,author:me.name}))
+        }catch{
+          status.textContent='Не хватило места или браузер запретил сохранение. Попробуй уменьшить обложку.';
+          return
+        }
+        filter('Все');
+        $('modal').close();
+        browse();
+        $('catalog').scrollIntoView({block:'start'})
+      })
+    )
+  }else{
+    box.append(button('Создать первый кейс',()=>caseEditor()))
+  }
+
+  if(current){
+    box.append(button('Убрать из каталога',()=>{
+      try{localStorage.removeItem(showcaseKey)}
+      catch{status.textContent='Браузер не разрешил изменить хранилище.';return}
+      filter(catalogFilter);
+      manageShowcase()
+    },'btn pill'),el('p','Если убрать карточку из каталога, черновик останется.','notice'))
+  }
+  box.append(status)
 }
 showHero(0);filter('Все');
 if(me){browse();setMode('login');$('account').textContent=me.name}
