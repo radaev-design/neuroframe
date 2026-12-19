@@ -335,6 +335,7 @@ function render(){
   }
   const visible=source.filter(w=>filter==='Все'||w.type===filter);
   $('grid').replaceChildren();$('hero').hidden=shelf==='saved';
+  $('featuredCase').hidden=shelf!=='feed'||filter!=='Все';
   $('catalogTitle').textContent=shelf==='saved'?'Сохранённое':'Работы креаторов';
   $('indexLabel').textContent=(shelf==='saved'?'Personal collection':'Creator index')+' / '+String(source.length).padStart(2,'0');
   for(const w of visible){
