@@ -1,617 +1,238 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#181916">
-<title>NEUROFRAME — Creator Index</title>
 <style>
-:root{
-  --bg:#181916;--ink:#f4efe5;--paper:#e8e3d7;--dark:#20221b;
-  --olive:#515e36;--lime:#d3e797;--lav:#d7afe1;--muted:#c2c3b7;
-  --line:#ffffff25;--r:30px;
-  --portrait:url("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85");
-  --orbit:url("https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1500&q=85");
-  --fold:url("https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1000&q=85");
-  --sound:url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1000&q=85");
+/* Внутренняя часть приложения */
+body.in-app #welcome{display:none}
+body.in-app .layout{display:block}
+body.in-app main.wrap{
+  display:grid;
+  grid-template-columns:170px minmax(0,1fr);
+  gap:24px;
+  align-items:start
 }
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(145deg,#50474360,#181916ef 58%),radial-gradient(ellipse at 18% 4%,#846f66,transparent 64%)}
-button,input,select,textarea{font:inherit}
-button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
-button,a{touch-action:manipulation}
-button{cursor:pointer;color:inherit;background:none;border:0}
-button:focus-visible,a:focus-visible,:is(input,select,textarea):focus-visible{outline:3px solid #9e74de;outline-offset:3px}
-button{transition:transform .18s,background .18s}
-button:active{transform:scale(.98)}
-@media(hover:hover){button:hover{filter:brightness(1.07)}}
-a{color:inherit}
-.wrap{width:min(1180px,calc(100% - 48px));margin:auto}
-header,footer,.row,.between,.filters,.tabs{display:flex;align-items:center;gap:10px}
-.between,header,footer{justify-content:space-between}
-header{min-height:82px}
-.brand{font-size:17px;letter-spacing:.13em;font-weight:950}
-.label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
-.muted,footer{color:var(--muted)}
-.pill,.btn,.chip,.tag{border-radius:999px}
-.btn,.chip,.pill{padding:10px 16px;font-weight:700;font-size:14px}
-.btn,.chip{min-height:44px}
-.pill,.chip{border:1px solid var(--line)}
-.tag{display:inline-block;background:var(--paper);color:var(--dark);padding:6px 12px;font-size:11px;font-weight:850}
-.lav{background:var(--lav);color:#231b24}.lime{background:var(--lime);color:#1d2614}
-.layout{display:grid;grid-template-columns:minmax(285px,.82fr) minmax(0,1.58fr);gap:22px;align-items:start}
-.panel,.hero,.card,dialog{border-radius:var(--r)}
-.panel{background:var(--paper);padding:8px;color:var(--dark);box-shadow:0 14px 44px #0002}
-.portrait{position:relative;isolation:isolate;overflow:hidden;min-height:490px;border-radius:24px;
-  display:flex;flex-direction:column;justify-content:space-between;padding:20px;background:#776757}
-.portrait:before{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(0deg,#221c14ad,transparent 72%),var(--portrait) center 36%/cover no-repeat}
-.panelhead{display:flex;justify-content:space-between;align-items:center;color:#fff}
-.formarea{display:grid;gap:9px}
-.tabs{justify-self:center;background:#657344;padding:4px;border-radius:99px;gap:0}
-.tabs button{min-height:38px;padding:5px 16px;border-radius:99px;color:white;font-size:13px;font-weight:750}
-.tabs button[aria-pressed=true]{background:var(--lime);color:var(--dark)}
-.field,textarea,select{width:100%;border:1px solid #27292050;border-radius:16px;padding:12px 14px;color:#171816;background:#ede9dff2}
-.formarea .field,.formarea select{border-radius:99px;background:#f3f0e0df}
-.formarea .btn{font-size:17px;font-weight:900;text-transform:uppercase}
-.footnote{padding:14px 16px 8px;text-align:center;font-size:12px}
-.footnote p{margin:0 0 6px}
-.linkbtn{text-decoration:underline;text-underline-offset:3px;padding:8px}
-.hero{overflow:hidden;border:1px solid #ffffff20;background:#12140f;padding:8px}
-.visual{position:relative;isolation:isolate;min-height:370px;overflow:hidden;border-radius:23px;padding:22px;
-  display:flex;flex-direction:column;justify-content:space-between}
-.visual:before,.art{background-color:#465043;background-image:var(--pic);background-size:cover;background-position:center}
-.visual:before{content:"";position:absolute;inset:0;z-index:-1;
-  background-image:linear-gradient(0deg,#131810e6,transparent 76%),var(--pic)}
-.visual h1{margin:44px 0 0;font-size:clamp(70px,8.8vw,138px);line-height:.83;letter-spacing:-.085em;font-weight:950;text-transform:uppercase}
-.visual p{margin:14px 0 0}
-.round{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#24251fbf;color:white;border:1px solid #ffffff58;font-size:20px}
-.strip{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;margin-top:7px;
-  background:var(--olive);border-radius:22px;padding:8px 14px 8px 8px;color:#fff}
-.strip .art{height:82px;border-radius:16px}
-.strip strong{display:block;font-size:20px;letter-spacing:-.04em}
-.strip .round{background:var(--lime);color:var(--dark);border:0}
-.catalog{margin-top:36px}
-h2{font-size:clamp(30px,4vw,52px);line-height:1.04;letter-spacing:-.06em;margin:8px 0 14px}
-.filters{flex-wrap:wrap;margin:15px 0}.chip[aria-pressed=true]{background:var(--paper);color:var(--dark)}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{text-align:left;padding:0;overflow:hidden;background:#242620;border:1px solid var(--line)}
-.card .art{height:clamp(135px,17vw,225px)}
-.card .text{padding:15px 18px}.card strong{display:block;font-size:23px;letter-spacing:-.045em}
-footer{padding:28px 0;font-size:12px;flex-wrap:wrap}
-dialog{width:min(520px,calc(100% - 24px));max-height:88dvh;overflow:auto;background:#252720;color:var(--ink);
-  border:1px solid #ffffff36;padding:22px;box-shadow:0 20px 90px #0007}
-dialog[open]{animation:rise .24s ease-out}
-dialog::backdrop{background:#0c0e0bc9}
-dialog .art{height:160px;border-radius:18px;margin:15px 0}
-dialog h2{font-size:34px;margin-top:16px}
-dialog .btn{margin:3px 4px 3px 0}
-dialog label{display:block;margin:10px 0}
-dialog label input,dialog label select{margin-top:4px}
-textarea{min-height:110px;resize:vertical}
-.notice{font-size:13px;color:var(--muted)}
-.status{min-height:1.4em;font-size:13px}
-.splash{position:fixed;inset:0;z-index:9;background:#171913;display:grid;place-content:center;text-align:center;pointer-events:none;
-  animation:leave .35s .55s forwards}
-.splash b{letter-spacing:.18em}.bar{height:3px;background:var(--lime);margin-top:10px;transform-origin:left;animation:grow .55s ease-out}
-@keyframes leave{to{opacity:0;visibility:hidden}}@keyframes grow{from{transform:scaleX(0)}}
-@keyframes rise{from{transform:translateY(10px);opacity:.65}}
-@media(min-width:1350px){.portrait{min-height:565px}.visual{min-height:435px}}
+body.in-app .app-nav{grid-column:1;grid-row:1 / span 2;position:sticky;top:18px}
+body.in-app .layout,body.in-app .catalog{grid-column:2}
+body.in-app .catalog{margin-top:4px}
+body.in-app .visual{min-height:310px}
+body.in-app .visual h1{font-size:clamp(65px,7.7vw,115px)}
+body.in-app .app-nav{display:grid;gap:6px}
+.app-nav{display:none}
+.app-nav button{
+  min-height:46px;text-align:left;border-radius:14px;
+  padding:10px 13px;color:#c9c9bc;font-size:14px;font-weight:700
+}
+.app-nav button[aria-current="page"]{background:#d3e797;color:#23281a}
+.app-nav .nav-note{margin:6px 0 12px;color:#aaa99d}
+body.saved-view #showcase{display:none}
+body.saved-view .layout{display:none}
+body.saved-view .catalog{grid-row:1}
+
+.work-tile{
+  overflow:hidden;border-radius:22px;background:#242620;
+  border:1px solid #ffffff25;display:flex;flex-direction:column
+}
+.work-tile>.card{width:100%;border:0;border-radius:0;flex:1}
+.work-tools{display:flex;gap:6px;padding:0 10px 12px;flex-wrap:wrap}
+.work-tools button{
+  border:1px solid #ffffff30;border-radius:99px;
+  padding:6px 10px;min-height:36px;font-size:12px;color:#e4e2d8
+}
+.work-tools button[aria-pressed="true"]{background:#515e36;border-color:#819452;color:white}
+.empty-shelf{
+  grid-column:1/-1;padding:24px;border:1px dashed #ffffff38;
+  border-radius:20px;color:#cccdc1
+}
+.intro-art{
+  min-height:175px;display:grid;align-items:end;padding:18px;
+  border-radius:18px;margin:12px 0 20px;color:#fff;
+  background-color:#515e36;background-size:cover;background-position:center
+}
+.intro-art b{font-size:44px;letter-spacing:-.08em;line-height:1}
+.intro-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 @media(min-width:681px) and (max-width:950px){
-  .wrap{width:calc(100% - 32px)}.layout{grid-template-columns:minmax(250px,.9fr) minmax(0,1.15fr);gap:12px}
-  .portrait{padding:14px}.strip{grid-template-columns:64px 1fr auto;gap:8px}.grid{gap:9px}.card .text{padding:12px}
+  body.in-app main.wrap{grid-template-columns:125px minmax(0,1fr);gap:14px}
+  body.in-app .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:680px){
-  .wrap{width:calc(100% - 24px)}header{min-height:62px}.brand{font-size:14px}
-  .layout{display:block}.portrait{min-height:clamp(390px,68svh,640px)}
-  body[data-view="welcome"] #showcase,body[data-view="welcome"] .catalog{display:none}
-  body[data-view="browse"] #welcome{display:none}
-  .visual{min-height:clamp(330px,56svh,540px);padding:16px}.visual h1{font-size:clamp(76px,21vw,115px)}
-  .strip{grid-template-columns:62px 1fr auto;gap:8px}.strip .art{height:64px}
-  .strip strong{font-size:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .card{border-radius:18px}.card .art{height:118px}.card .text{padding:10px}
-  .card strong{font-size:18px}.card small{font-size:11px}.catalog{margin-top:26px}.filters{gap:5px}.chip{padding:7px 11px}
+  body.in-app main.wrap{display:block}
+  body.in-app{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  body.in-app .app-nav{
+    position:fixed;inset:auto 8px calc(7px + env(safe-area-inset-bottom));z-index:4;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+    padding:5px;border-radius:19px;background:#23251ff5;border:1px solid #ffffff30
+  }
+  .app-nav button{text-align:center;font-size:12px;padding:8px 2px}
+  .app-nav .nav-note,.app-nav .guide-btn{display:none}
+  body.in-app .catalog{margin-top:24px}
+  body.in-app .visual{min-height:310px}
+  .work-tools{gap:4px;padding:0 7px 9px}
+  .work-tools button{min-height:38px;padding:5px 8px}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.splash{display:none}}
 </style>
-</head>
-<body data-view="welcome">
-<div class="splash" aria-hidden="true"><b>NEUROFRAME</b><div class="bar"></div></div>
-
-<header class="wrap">
-  <b class="brand">NEUROFRAME®</b>
-  <button class="pill" id="account">Мой профиль</button>
-</header>
-
-<main class="wrap">
-  <div class="layout">
-    <aside class="panel" id="welcome">
-      <div class="portrait">
-        <div class="panelhead"><span class="label">Creator access</span><span>✳</span></div>
-        <form class="formarea" id="join">
-          <div class="tabs" aria-label="Режим">
-            <button type="button" id="signup" aria-pressed="true">Регистрация</button>
-            <button type="button" id="login" aria-pressed="false">Вход</button>
-          </div>
-          <input class="field" id="nickname" maxlength="48" placeholder="Твоё творческое имя" aria-label="Твоё творческое имя" required>
-          <select id="specialty" aria-label="Специализация">
-            <option>AI Video</option><option>3D</option><option>Sound Design</option>
-            <option>Music</option><option>AI Art</option><option>Images</option>
-            <option>Motion Design</option><option>NFT</option><option>Creative Coding</option>
-          </select>
-          <button class="btn lav" id="joinbtn">Создать демо-профиль</button>
-        </form>
-      </div>
-      <div class="footnote">
-        <p id="authnote" role="status">Демо без пароля. Данные останутся в этом браузере.</p>
-        <button class="linkbtn" id="skip">Смотреть без регистрации →</button>
-      </div>
-    </aside>
-
-    <section class="hero" id="showcase" aria-label="Рекомендуемый кейс">
-      <div class="visual" id="visual">
-        <div class="between">
-          <button class="round" id="prev" aria-label="Предыдущий кейс">‹</button>
-          <span class="tag">РЕКОМЕНДУЕМ</span>
-          <button class="round" id="next" aria-label="Следующий кейс">›</button>
-        </div>
-        <div><span class="label" id="heroIndex"></span><h1 id="heroTitle"></h1><p id="heroMeta"></p></div>
-      </div>
-      <div class="strip">
-        <div class="art" id="thumb"></div>
-        <div><span class="label">Featured project</span><strong id="stripTitle"></strong><small id="stripAuthor"></small></div>
-        <button class="round" id="openFeatured" aria-label="Открыть рекомендуемый кейс">↗</button>
-      </div>
-    </section>
-  </div>
-
-  <section class="catalog" id="catalog">
-    <span class="label muted">Creator index / 001—003</span>
-    <h2>Работы креаторов</h2>
-    <div class="filters" id="filters" aria-label="Фильтр по направлению"></div>
-    <div class="grid" id="grid"></div>
-  </section>
-</main>
-
-<footer class="wrap"><b>NEUROFRAME / DEMO 02</b><span>Демо-кейсы · Фотографии: Unsplash</span></footer>
-
-<dialog id="modal" aria-labelledby="mtitle">
-  <div class="between"><span class="label muted" id="eyebrow"></span><button class="round" id="close" aria-label="Закрыть">×</button></div>
-  <h2 id="mtitle"></h2><div id="content"></div>
-</dialog>
 
 <script>
-const $=id=>document.getElementById(id);
-const works=[
-  {id:'silent-orbit',name:'Silent Orbit',type:'AI Video',author:'Mira Vale',pic:'var(--orbit)',role:'Режиссура · AI-видео · Монтаж',
-   bio:'Создаёт короткие фильмы на стыке научной фантастики и fashion-видео.',
-   story:'Концепт клипа о заброшенной орбитальной станции. Мира выстроила раскадровку вокруг одного повторяющегося кадра: свет медленно покидает иллюминатор.'},
-  {id:'fold-studies',name:'Fold Studies',type:'3D',author:'Lev North',pic:'var(--fold)',role:'Арт-дирекшн · 3D · Свет',
-   bio:'Работает с архитектурными формами, предметным дизайном и процедурными материалами.',
-   story:'Исследование складок для предметной кампании. Лев разработал геометрию, настроил матовый материал и поставил свет так, чтобы рельеф читался без цвета.'},
-  {id:'glass-frequency',name:'Glass Frequency',type:'Sound Design',author:'Aya Field',pic:'var(--sound)',role:'Полевые записи · Саунд-дизайн',
-   bio:'Собирает звуковые миры из полевых записей и синтезированных текстур.',
-   story:'Концепция звука для короткометражки: звон стекла постепенно превращается в городской ритм. Ая спроектировала палитру шумов и переходы между сценами.'}
-];
-const channels=['Telegram','Instagram','VK'];
-const key='neuroframe.profile.v2';
-let me=null,featured=0,mode='signup';
-try{const v=JSON.parse(localStorage.getItem(key));if(v&&typeof v.name==='string')me=v}catch{}
-function save(p){
-  try{localStorage.setItem(key,JSON.stringify(p));me=p;return true}
-  catch{return false}
-}
-function el(tag,text,cls){
-  const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n
-}
-function button(text,fn,cls='btn lav'){
-  const b=el('button',text,cls);b.type='button';b.onclick=fn;return b
-}
-function art(node,pic){node.style.setProperty('--pic',pic)}
-function browse(scroll=false){
-  document.body.dataset.view='browse';
-  if(scroll)$('showcase').scrollIntoView({block:'start'})
-}
-function showHero(i){
-  featured=(i+works.length)%works.length;const w=works[featured];
-  art($('visual'),w.pic);art($('thumb'),w.pic);
-  $('heroTitle').replaceChildren();
-  const words=w.name.split(' ');$('heroTitle').append(words[0],el('br'),words.slice(1).join(' '));
-  $('heroIndex').textContent=`Issue 0${featured+1} / Digital portfolio`;
-  $('heroMeta').textContent=w.type+' / '+w.author;
-  $('stripTitle').textContent=w.name;$('stripAuthor').textContent='Кейс автора '+w.author
-}
-function renderDemoCards(type){
-  $('grid').replaceChildren();
-  for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent===type));
-  for(const w of works.filter(w=>type==='Все'||w.type===type)){
-    const b=button('',()=>showCase(w),'card'),image=el('div',undefined,'art'),text=el('div',undefined,'text');
-    art(image,w.pic);text.append(el('small',w.type,'label muted'),el('strong',w.name),el('small',w.author+' ↗'));
-    b.append(image,text);$('grid').append(b)
-  }
-}
-for(const t of ['Все',...works.map(w=>w.type)])$('filters').append(button(t,()=>filter(t),'chip'));
-$('prev').onclick=()=>showHero(featured-1);$('next').onclick=()=>showHero(featured+1);
-$('openFeatured').onclick=()=>showCase(works[featured]);
-function panel(tag,title){
-  $('eyebrow').textContent=tag;$('mtitle').textContent=title;$('content').replaceChildren();
-  if(!$('modal').open)$('modal').showModal();
-  $('modal').scrollTop=0;$('close').focus({preventScroll:true});return $('content')
-}
-$('close').onclick=()=>$('modal').close();
-function showCase(w){
-  const box=panel('Project / '+w.type,w.name),image=el('div',undefined,'art');art(image,w.pic);
-  box.append(image,el('strong',w.author+' · '+w.role),el('p',w.story),
-    button('Профиль автора ↗',()=>showAuthor(w),'btn pill'),
-    button('Предложить сотрудничество',()=>contact(w.author,w)))
-}
-function showAuthor(w){
-  const box=panel('Creator profile',w.author);
-  box.append(el('span',w.type,'tag'),el('p',w.bio),el('small','Избранный проект','label muted'),
-    el('h3',w.name),button('Открыть кейс ↗',()=>showCase(w),'btn pill'),
-    button('Предложить сотрудничество',()=>contact(w.author)))
-}
-function myProfile(){
-  if(!me){welcome();return}
-  const box=panel('Локальный профиль',me.name);
-  box.append(el('span',me.type,'tag'),el('p','Это предпросмотр. Профиль ещё не опубликован в интернете.','notice'),
-    button(readDraft()?'Продолжить черновик ↗':'Создать первый кейс ↗',()=>caseEditor()),button('Моя витрина ↗',manageShowcase,'btn pill'), button('Настроить контакты',editContacts,'btn pill'), button('Проверить связь ↗',()=>contact(me.name,null,me.contacts||{}),'btn pill'))
-}
-function editContacts(){
-  const box=panel('Profile settings','Твои контакты'),form=el('form'),inputs={};
-  form.append(el('p','Введи имя аккаунта без @, не полную ссылку. Пустой канал не будет показан.','notice'));
-  for(const ch of channels){
-    const label=el('label',ch),input=el('input',undefined,'field');
-    input.value=me.contacts?.[ch]||'';input.maxLength=64;input.placeholder={Telegram:'username',Instagram:'username',VK:'id12345 или username'}[ch];
-    label.append(input);form.append(label);inputs[ch]=input
-  }
-  const submit=el('button','Сохранить','btn lime'),status=el('p','','status');status.setAttribute('role','status');
-  form.append(submit,status);box.append(form);
-  form.onsubmit=e=>{
-    e.preventDefault();const contacts={};
-    for(const ch of channels){
-      const v=inputs[ch].value.trim().replace(/^@/,'');
-      if(v&&!/^[a-zA-Z0-9_][a-zA-Z0-9_.]{0,63}$/.test(v)){status.textContent='Проверь имя аккаунта: '+ch;inputs[ch].focus();return}
-      if(v)contacts[ch]=v
-    }
-    if(save({...me,contacts}))myProfile();else status.textContent='Браузер не разрешил сохранить данные.'
-  }
-}
-function contact(name,w=null,contacts=null){
-  const box=panel('Collaboration','Предложить сотрудничество');
-  const lang=el('select'),area=el('textarea'),status=el('p','','status');
-  lang.setAttribute('aria-label','Язык сообщения');area.setAttribute('aria-label','Черновик сообщения');status.setAttribute('role','status');
-  for(const [v,t] of Object.entries({ru:'Русский',en:'English',es:'Español',zh:'简体中文',fr:'Français'})){
-    const opt=el('option',t);opt.value=v;lang.append(opt)
-  }
-  function draft(){
-    const item=w?'«'+w.name+'»':null;
-    area.value={
-      ru:`Привет, ${name}! Мне понравились ${item?'твоя работа '+item:'твои работы'} в NEUROFRAME. Хочу предложить сотрудничество. Обсудим идею?`,
-      en:`Hi ${name}! I loved ${item||'your work'} on NEUROFRAME. I'd love to collaborate. Can I share an idea?`,
-      es:`¡Hola, ${name}! Me encantó ${item||'tu trabajo'} en NEUROFRAME. ¿Hablamos de una colaboración?`,
-      zh:`你好，${name}！我很喜欢你在 NEUROFRAME 上的作品${item||''}。可以聊聊合作吗？`,
-      fr:`Bonjour ${name} ! J’ai adoré ${item||'ton travail'} sur NEUROFRAME. On parle d’une collaboration ?`
-    }[lang.value];
-    if(w)area.value+='\n'+location.href.split('#')[0]+'#'+w.id
-  }
-  lang.onchange=draft;draft();
-  box.append(el('p',contacts?'Сначала скопируй текст, затем выбери канал. Отправка — только вручную.':'Это демоавтор. Можно подготовить сообщение, но реального получателя нет.','notice'),
-    lang,area,button('Скопировать сообщение',async()=>{
-      try{await navigator.clipboard.writeText(area.value);status.textContent='Скопировано. Ничего не отправлено.'}
-      catch{area.focus();area.select();status.textContent='Текст выделен — скопируй вручную.'}
-    }),status);
-  if(contacts){
-    const base={Telegram:'https://t.me/',Instagram:'https://www.instagram.com/',VK:'https://vk.com/'};
-    for(const ch of channels){
-      if(!contacts[ch])continue;
-      const link=el('a',ch+' ↗','btn pill');link.href=base[ch]+encodeURIComponent(contacts[ch]);
-      link.target='_blank';link.rel='noopener noreferrer';link.style.display='inline-block';box.append(link)
-    }
-    if(!Object.keys(contacts).length)box.append(button('Добавить канал',editContacts,'btn pill'))
-  }
-}
-function welcome(){
-  document.body.dataset.view='welcome';$('welcome').scrollIntoView({block:'start'});$('joinbtn').focus({preventScroll:true})
-}
-function setMode(m){
-  mode=m;const entering=m==='login';
-  $('signup').setAttribute('aria-pressed',String(!entering));$('login').setAttribute('aria-pressed',String(entering));
-  $('nickname').hidden=$('specialty').hidden=entering;$('nickname').required=!entering;
-  $('joinbtn').textContent=entering?'Открыть мой профиль':'Создать демо-профиль';
-  $('authnote').textContent=entering?'Вход только в профиль, сохранённый на этом устройстве.':'Демо без пароля. Данные останутся в этом браузере.'
-}
-$('signup').onclick=()=>setMode('signup');$('login').onclick=()=>setMode('login');
-$('skip').onclick=()=>browse(true);$('account').onclick=myProfile;
-$('join').onsubmit=e=>{
-  e.preventDefault();
-  if(mode==='login'){
-    if(!me){$('authnote').textContent='Пока нет профиля. Выбери «Регистрация».';return}
-  }else{
-    if(me){$('authnote').textContent='На устройстве уже есть профиль. Нажми «Вход».';return}
-    const name=$('nickname').value.trim();
-    if(!name){$('authnote').textContent='Введи творческое имя.';return}
-    if(!save({name,type:$('specialty').value,contacts:{}})){
-      $('authnote').textContent='Сохранение недоступно. Можно войти гостем.';return
-    }
-  }
-  browse();$('account').textContent=me.name;setMode('login');myProfile()
-};
-  // NEUROFRAME — редактор одного локального черновика
-const draftKey='neuroframe.case-draft.v1';
+/* Дополнение к NEUROFRAME, шаг 5 */
+(()=>{
+  const flagsKey='neuroframe.reactions.v1';
+  const introKey='neuroframe.intro.v1';
+  let shelf='feed';
+  let marks={};
 
-function readDraft(){
-  try{
-    const d=JSON.parse(localStorage.getItem(draftKey));
-    return d && typeof d.title==='string' ? d : null;
-  }catch{return null}
-}
+  try{marks=JSON.parse(localStorage.getItem(flagsKey))||{}}catch{}
 
-function draftCover(src){
-  const img=el('img');
-  img.src=src;
-  img.alt='Обложка кейса';
-  img.style.cssText='display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;margin:12px 0';
-  return img
-}
-
-// Уменьшаем обложку на устройстве. Оригинал никуда не отправляется.
-async function shrinkCover(file){
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type))
-    throw Error('Выбери JPG, PNG или WebP.');
-  if(file.size>10*1024*1024)
-    throw Error('Файл больше 10 МБ. Выбери изображение поменьше.');
-
-  const url=URL.createObjectURL(file);
-  try{
-    const img=new Image();
-    img.src=url;
-    await img.decode();
-
-    const scale=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-    canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#252720';
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    return canvas.toDataURL('image/jpeg',.78)
-  }finally{URL.revokeObjectURL(url)}
-}
-
-function caseEditor(working){
-  const d=working||readDraft()||{
-    title:'',type:me?.type||'AI Video',role:'',story:'',cover:''
-  };
-  const box=panel('Creator studio / 01','Редактор кейса');
-  const form=el('form');
-  const status=el('p','','status');
-  status.setAttribute('role','status');
-  box.append(el('p','Один личный черновик на этом устройстве. Сохрани изменения перед выходом.','notice'),form);
-
-  function field(caption,input){
-    const label=el('label',caption);
-    label.append(input);form.append(label);
-    return input
-  }
-  function textInput(caption,value,placeholder,max){
-    const input=el('input',undefined,'field');
-    input.value=value||'';input.placeholder=placeholder;input.maxLength=max;
-    return field(caption,input)
-  }
-
-  const title=textInput('Название проекта',d.title,'Например, «После сигнала»',90);
-  const type=field('Направление',el('select'));
-  for(const opt of $('specialty').options)type.append(opt.cloneNode(true));
-  type.value=d.type;
-
-  const role=textInput('Твоя роль',d.role,'Например, режиссура и монтаж',140);
-  const story=field('О проекте',el('textarea'));
-  story.placeholder='Какая была задача? Что именно сделал ты?';
-  story.value=d.story||'';story.maxLength=2500;
-
-  const file=el('input',undefined,'field');
-  file.type='file';file.accept='image/jpeg,image/png,image/webp';
-  field('Обложка · JPG, PNG или WebP до 10 МБ',file);
-  const imageBox=el('div');form.append(imageBox);
-  let cover=d.cover||'';
-
-  function paintCover(){
-    imageBox.replaceChildren();
-    if(cover)imageBox.append(draftCover(cover),button('Убрать обложку',()=>{
-      cover='';file.value='';paintCover()
-    },'btn pill'))
-  }
-  paintCover();
-
-  function collect(){
-    return {
-      title:title.value.trim(),type:type.value,role:role.value.trim(),
-      story:story.value.trim(),cover
-    }
-  }
-
-  const preview=button('Предпросмотр ↗',()=>{
-    const data=collect();
-    if(!data.title){status.textContent='Добавь название для предпросмотра.';title.focus();return}
-    previewDraft(data)
-  },'btn pill');
-
-  const saveBtn=button('Сохранить черновик',()=>{
-    const data=collect();
-    if(!data.title){status.textContent='Сначала дай кейсу название.';title.focus();return}
-    try{
-      data.updated=new Date().toISOString();
-      localStorage.setItem(draftKey,JSON.stringify(data));
-      status.textContent='✓ Сохранено в этом браузере. Редактор можно закрыть.'
-    }catch{
-      status.textContent='Не удалось сохранить. Проверь доступ к хранилищу или попробуй без обложки.'
-    }
+  const catalog=$('catalog');
+  const main=document.querySelector('main.wrap');
+  const nav=el('nav',undefined,'app-nav');
+  nav.setAttribute('aria-label','Разделы приложения');
+  const feedBtn=button('◈ Лента',()=>enter('feed'));
+  const savedBtn=button('◇ Сохранённое',()=>enter('saved'));
+  const profileBtn=button('○ Профиль',()=>{
+    if(me)myProfile();else openEntry()
   });
+  const guideBtn=button('О проекте',()=>intro(0),'guide-btn');
+  nav.append(el('span','WORKSPACE','label nav-note'),feedBtn,savedBtn,profileBtn,guideBtn);
+  main.prepend(nav);
 
-  file.onchange=async()=>{
-    const selected=file.files[0];if(!selected)return;
-    file.disabled=preview.disabled=saveBtn.disabled=true;
-    status.textContent='Готовим обложку…';
-    try{
-      cover=await shrinkCover(selected);paintCover();
-      status.textContent='Обложка готова. Нажми «Сохранить черновик».'
-    }catch(err){
-      status.textContent=err instanceof Error && err.name==='Error'
-        ? err.message : 'Не удалось прочитать изображение. Попробуй другой файл.'
-    }finally{
-      file.disabled=preview.disabled=saveBtn.disabled=false;
-      file.value=''
+  // На телефоне «О проекте» тоже доступно — в подвале.
+  document.querySelector('footer').append(button('О проекте',()=>intro(0),'linkbtn'));
+
+  function openEntry(){
+    document.body.classList.remove('in-app','saved-view');
+    welcome()
+  }
+
+  function enter(where='feed'){
+    shelf=where;
+    document.body.dataset.view='browse';
+    document.body.classList.add('in-app');
+    document.body.classList.toggle('saved-view',where==='saved');
+    for(const b of [feedBtn,savedBtn])b.removeAttribute('aria-current');
+    (where==='saved'?savedBtn:feedBtn).setAttribute('aria-current','page');
+    catalog.querySelector('h2').textContent=where==='saved'?'Сохранённое':'Работы креаторов';
+    filter('Все');
+    window.scrollTo({top:0,behavior:'instant'})
+  }
+
+  // Существующие кнопки «Смотреть без регистрации» и добавления
+  // кейса в каталог теперь ведут во внутреннюю ленту.
+  browse=()=>enter('feed');
+  $('skip').onclick=()=>enter('feed');
+  $('account').onclick=()=>{if(me)myProfile();else openEntry()};
+
+  const originalFilter=filter;
+  filter=function(type){
+    originalFilter(type);
+    const grid=$('grid');
+    const own=readShowcase();
+
+    // Порядок совпадает с шагом 4: сначала личный кейс, затем демо.
+    const ids=[
+      ...(own&&(type==='Все'||own.type===type)
+        ? ['own:'+own.author+':'+own.title] : []),
+      ...works.filter(w=>type==='Все'||w.type===type).map(w=>w.id)
+    ];
+
+    Array.from(grid.children).forEach((card,i)=>{
+      const id=ids[i];
+      if(!id)return;
+      const state=marks[id]||{};
+      if(shelf==='saved'&&!state.saved){card.remove();return}
+
+      const tile=el('article',undefined,'work-tile');
+      const tools=el('div',undefined,'work-tools');
+      card.replaceWith(tile);tile.append(card,tools);
+
+      function action(key,off,on){
+        const b=button('',()=>{
+          const previous=marks[id]||{};
+          marks[id]={...previous,[key]:!previous[key]};
+          try{localStorage.setItem(flagsKey,JSON.stringify(marks))}
+          catch{
+            // При недоступном хранилище действия работают до закрытия вкладки.
+            b.title='Сохранено только на время этой сессии'
+          }
+          if(shelf==='saved'&&key==='saved'&&!marks[id].saved){
+            filter(catalogFilter);
+            savedBtn.focus({preventScroll:true});
+            return
+          }
+          update()
+        },'');
+        function update(){
+          const active=!!marks[id]?.[key];
+          b.textContent=active?on:off;
+          b.setAttribute('aria-pressed',String(active))
+        }
+        update();tools.append(b)
+      }
+
+      action('saved','＋ Сохранить','✓ Сохранено');
+      action('liked','♡ Оценить','♥ Оценено')
+    });
+
+    if(!grid.children.length){
+      const empty=el('div',undefined,'empty-shelf');
+      empty.append(
+        el('strong',type==='Все'?'Здесь будет твоя подборка':'В этом направлении пока пусто'),
+        el('p','Нажми «Сохранить» под понравившейся работой в ленте.'),
+        button('Открыть ленту →',()=>enter('feed'))
+      );
+      grid.append(empty)
     }
   };
 
-  form.append(saveBtn,preview,status);
-  form.onsubmit=e=>{e.preventDefault();if(!saveBtn.disabled)saveBtn.click()};
-  if(!working && d.updated){
-    status.textContent='Последнее сохранение: '+new Date(d.updated).toLocaleString('ru-RU')
-  }
-}
+  const slides=[
+    {
+      word:'DISCOVER.',title:'Найди свою визуальную среду',
+      text:'NEUROFRAME — портфолио AI-креаторов. Смотри клипы, 3D-проекты и звуковые концепции, а в каждом кейсе узнавай, что именно сделал автор.',
+      pic:'var(--orbit)'
+    },{
+      word:'COLLECT.',title:'Собери свою подборку',
+      text:'Сохраняй идеи, к которым захочется вернуться. Оценка — отдельное действие: работу можно поддержать, не добавляя в подборку.',
+      pic:'var(--fold)'
+    },{
+      word:'CONNECT.',title:'От работы — к сотрудничеству',
+      text:'Открой профиль автора или создай свой. Добавь кейс и оставь удобный канал связи: Telegram, Instagram или VK.',
+      pic:'var(--sound)'
+    }
+  ];
 
-function previewDraft(d){
-  const box=panel('Предпросмотр / Не опубликовано',d.title);
-  if(d.cover)box.append(draftCover(d.cover));
-  box.append(
-    el('span',d.type,'tag'),
-    el('h3',me?.name||'Автор'),
-    el('p',d.role||'Роль пока не указана','notice')
-  );
-  const story=el('p',d.story||'Здесь появится история проекта.');
-  story.style.whiteSpace='pre-wrap';
-  box.append(story,
-    button('← Вернуться к редактированию',()=>caseEditor(d)),
-    el('p','Это вид кейса для посетителя. Предпросмотр ничего не публикует и не сохраняет.','notice')
-  )
-}
-  // NEUROFRAME — личная витрина
-const showcaseKey='neuroframe.showcase.v1';
-let catalogFilter='Все';
-
-function readShowcase(){
-  try{
-    const item=JSON.parse(localStorage.getItem(showcaseKey));
-    return item && typeof item.title==='string' ? item : null
-  }catch{return null}
-}
-
-// Сохраняем демо-карточки и добавляем свой кейс первым.
-function filter(type){
-  const item=readShowcase();
-  const filters=$('filters');
-
-  // Дополнительный фильтр нужен, если у твоего кейса новое направление.
-  const extraType=item && !works.some(w=>w.type===item.type) ? item.type : null;
-  const oldExtra=filters.querySelector('[data-extra]');
-  if(oldExtra && oldExtra.textContent!==extraType)oldExtra.remove();
-  if(extraType && !filters.querySelector('[data-extra]')){
-    const chip=button(extraType,()=>filter(extraType),'chip');
-    chip.dataset.extra='true';filters.append(chip)
+  function finishIntro(destination){
+    try{localStorage.setItem(introKey,'seen')}catch{}
+    $('modal').close();
+    if(destination==='entry')openEntry();else enter('feed')
   }
 
-  const valid=[...filters.children].some(b=>b.textContent===type);
-  catalogFilter=valid?type:'Все';
-  renderDemoCards(catalogFilter);
+  function intro(i){
+    const s=slides[i];
+    const box=panel(`Добро пожаловать / 0${i+1} из 03`,s.title);
+    const art=el('div',undefined,'intro-art');
+    art.style.backgroundImage=`linear-gradient(0deg,#182213cf,transparent),${s.pic}`;
+    art.append(el('b',s.word));
+    const actions=el('div',undefined,'intro-actions');
+    box.append(art,el('p',s.text),actions);
 
-  const index=document.querySelector('#catalog .label');
-  index.textContent=item?'Creator index / 001—004':'Creator index / 001—003';
+    if(i>0)actions.append(button('← Назад',()=>intro(i-1),'btn pill'));
+    if(i<2){
+      actions.append(
+        button('Дальше →',()=>intro(i+1)),
+        button('Сразу в ленту',()=>finishIntro('feed'),'linkbtn')
+      )
+    }else{
+      actions.append(button('Открыть ленту →',()=>finishIntro('feed')));
+      if(!me)actions.append(button('Создать профиль',()=>finishIntro('entry'),'btn pill'))
+    }
+  }
 
-  if(!item || (catalogFilter!=='Все' && catalogFilter!==item.type))return;
+  const deepLink=works.some(w=>'#'+w.id===location.hash);
+  let seen=false;
+  try{seen=localStorage.getItem(introKey)==='seen'}catch{}
 
-  const card=button('',()=>showOwnCase(item),'card');
-  const image=el('div',undefined,'art');
-
-  if(item.cover){
-    const img=draftCover(item.cover);
-    img.alt='';
-    img.style.cssText='display:block;width:100%;height:100%;object-fit:cover';
-    image.append(img)
+  if(deepLink){
+    // Не перекрываем кейс, если посетитель пришёл по прямой ссылке.
+    enter('feed')
+  }else if(seen||me){
+    enter('feed')
   }else{
-    image.style.background='linear-gradient(125deg,#515e36,#252720 55%,#76647c)';
-    image.style.display='grid';
-    image.style.placeItems='center';
-    image.append(el('span','NEUROFRAME / ORIGINAL','label'))
+    intro(0)
   }
-
-  const text=el('div',undefined,'text');
-  text.append(
-    el('small',item.type+' / Мой кейс','label muted'),
-    el('strong',item.title),
-    el('small',item.author+' ↗')
-  );
-  card.append(image,text);
-  $('grid').prepend(card)
-}
-
-function showOwnCase(item){
-  const box=panel('Личная витрина / '+item.type,item.title);
-  if(item.cover)box.append(draftCover(item.cover));
-  box.append(el('strong',item.author));
-  if(item.role)box.append(el('p',item.role,'notice'));
-  if(item.story){
-    const story=el('p',item.story);
-    story.style.whiteSpace='pre-wrap';
-    box.append(story)
-  }
-  box.append(
-    button('Предложить сотрудничество',()=>contact(item.author,null,me?.contacts||{})),
-    el('p','Локальный просмотр. Этот кейс виден только в данном браузере.','notice')
-  )
-}
-
-function manageShowcase(){
-  const draft=readDraft(),current=readShowcase();
-  const box=panel('Creator studio / 02','Моя витрина');
-  const status=el('p','','status');
-  status.setAttribute('role','status');
-  box.append(
-    el('p',current?'В каталоге: «'+current.title+'».':'Твоего кейса пока нет в каталоге.'),
-    el('p','В каталог попадёт последняя сохранённая версия черновика. Это не публикация в интернете.','notice')
-  );
-
-  if(draft){
-    box.append(
-      el('strong','Черновик: '+draft.title),
-      el('br'),
-      button(current?'Обновить в каталоге':'Добавить в каталог',()=>{
-        try{
-          localStorage.setItem(showcaseKey,JSON.stringify({...draft,author:me.name}))
-        }catch{
-          status.textContent='Не хватило места или браузер запретил сохранение. Попробуй уменьшить обложку.';
-          return
-        }
-        filter('Все');
-        $('modal').close();
-        browse();
-        $('catalog').scrollIntoView({block:'start'})
-      })
-    )
-  }else{
-    box.append(button('Создать первый кейс',()=>caseEditor()))
-  }
-
-  if(current){
-    box.append(button('Убрать из каталога',()=>{
-      try{localStorage.removeItem(showcaseKey)}
-      catch{status.textContent='Браузер не разрешил изменить хранилище.';return}
-      filter(catalogFilter);
-      manageShowcase()
-    },'btn pill'),el('p','Если убрать карточку из каталога, черновик останется.','notice'))
-  }
-  box.append(status)
-}
-showHero(0);filter('Все');
-if(me){browse();setMode('login');$('account').textContent=me.name}
-function linkedCase(){const w=works.find(x=>'#'+x.id===location.hash);if(w){browse();showCase(w)}}
-linkedCase();window.addEventListener('hashchange',linkedCase);
+})();
 </script>
-</body>
-</html>
