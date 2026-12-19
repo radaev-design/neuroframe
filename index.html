@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEUROFRAME — портфолио AI-креаторов</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{color-scheme:dark;--bg:#141513;--ink:#f4f0e7;--lime:#ccd495;--lav:#c9b9fa}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+    main,header,footer{width:min(1060px,92%);margin:auto}
+    header,footer,.row,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    header,footer{justify-content:space-between;padding:20px 0}
+    header b{letter-spacing:.13em}small,footer{color:#b8b8ae}
+    .pill,button,select{border:1px solid #55574f;border-radius:99px;padding:9px 15px}
+    button,select,textarea{font:inherit;color:inherit;background:#252621}
+    button{cursor:pointer}button:hover{border-color:var(--lav)}
+    :focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+    .hero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;
+      min-height:370px;padding:clamp(24px,5vw,60px);display:grid;align-content:end}
+    .hero:before,.hero:after{content:"";position:absolute;inset:0;z-index:-1}
+    .hero:after{background:linear-gradient(90deg,#10120def,transparent 105%)}
+    .hero:before,.art-0{background:radial-gradient(ellipse at 74% 50%,#20211b 0 13%,#cbc4a2 14%,#5b6150 21%,#c9bfaa 29%,#32372b 45%,#656957 70%)}
+    .art-1{background:repeating-radial-gradient(ellipse at 25% 120%,#2f3229 0 15px,#929775 18px,#dfd8af 24px,#42463b 40px)}
+    .art-2{background:repeating-linear-gradient(115deg,#292532 0 10px,#877999 11px,#d4bfd7 13px,#39313c 17px)}
+    h1{font-size:clamp(52px,9vw,104px);letter-spacing:-.08em;line-height:.88;margin:24px 0 12px}
+    h2{font-size:32px;letter-spacing:-.04em;margin:28px 0 12px}
+    h3,p{margin:8px 0 16px}.hero .pill{justify-self:start;background:#24271cbf}
+    .action,button[aria-pressed=true]{background:var(--lav);color:#201b28;border-color:transparent}
+    .hero button{justify-self:start;background:var(--lime);color:#22271a}
+    .filters{margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:15px}
+    .card{padding:0;text-align:left;overflow:hidden;border-radius:18px;background:#20211e}
+    .art{height:135px}.copy{padding:16px}.copy strong{display:block;font-size:22px}
+    dialog{width:min(510px,92%);max-height:88dvh;overflow:auto;border:1px solid #55574f;
+      border-radius:20px;background:#20211e;color:var(--ink);padding:24px}
+    dialog::backdrop{background:#000b}.close{float:right}.detail-art{height:110px;border-radius:12px;margin:16px 0}
+    textarea{display:block;width:100%;min-height:128px;padding:12px;border-radius:12px;margin:12px 0}
+    footer{font-size:13px}
+  </style>
+</head>
+<body>
+  <header><b>NEUROFRAME</b><small>Независимое демо · v0.1</small></header>
+  <main>
+    <section class="hero">
+      <small class="pill">● Рекомендуем / 001</small>
+      <h1>Silent<br>Orbit.</h1>
+      <p>Спекулятивный AI-клип · Mira Vale</p>
+      <button id="featured">Смотреть кейс ↗</button>
+    </section>
+    <h2>Работы креаторов</h2>
+    <div class="filters" id="filters" aria-label="Направления"></div>
+    <section class="grid" id="grid" aria-label="Кейсы"></section>
+  </main>
+  <footer><span>NEUROFRAME / CREATOR INDEX</span><span>Три вымышленных кейса · авторские CSS-обложки</span></footer>
+
+  <dialog id="panel" aria-labelledby="title">
+    <button class="close" id="close" aria-label="Закрыть">✕</button>
+    <small id="tag"></small><h2 id="title"></h2>
+    <div id="cover" class="detail-art"></div>
+    <strong id="author"></strong><p id="description"></p>
+    <button id="offer" class="action">Предложить сотрудничество ↗</button>
+    <section id="contact" hidden>
+      <label>Язык сообщения
+        <select id="lang">
+          <option value="ru">Русский</option><option value="en">English</option>
+          <option value="es">Español</option><option value="zh">简体中文</option>
+          <option value="fr">Français</option>
+        </select>
+      </label>
+      <textarea id="message" aria-label="Черновик сообщения"></textarea>
+      <button id="copy" class="action">Скопировать сообщение</button>
+      <p><small id="status" role="status"></small></p>
+    </section>
+  </dialog>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const works = [
+      {name:'Silent Orbit',type:'AI Video',author:'Mira Vale',role:'Режиссура и монтаж',
+       text:'Концепт клипа о заброшенной орбитальной станции. Мира разработала раскадровку и собрала историю вокруг одного повторяющегося кадра.'},
+      {name:'Fold Studies',type:'3D',author:'Lev North',role:'Арт-дирекшн и 3D',
+       text:'Исследование складок и матовых материалов для предметной кампании. Лев отвечал за геометрию, свет и композицию.'},
+      {name:'Glass Frequency',type:'Sound Design',author:'Aya Field',role:'Звуковой дизайн',
+       text:'Звуковая концепция для короткометражки: звон стекла превращается в ритм города. Ая разработала палитру шумов и переходы между сценами.'}
+    ];
+    let active = 0;
+    function render(filter) {
+      $('grid').replaceChildren();
+      for (const b of $('filters').children) b.setAttribute('aria-pressed',b.textContent===filter);
+      works.forEach((w,i)=>{
+        if(filter!=='Все' && filter!==w.type) return;
+        const b=document.createElement('button');
+        b.className='card';
+        b.innerHTML=`<div class="art art-${i}"></div><div class="copy"><small>${w.type}</small><strong>${w.name}</strong>${w.author} ↗</div>`;
+        b.onclick=()=>openCase(i);
+        $('grid').append(b);
+      });
+    }
+    for(const f of ['Все',...works.map(w=>w.type)]){
+      const b=document.createElement('button'); b.textContent=f;
+      b.onclick=()=>render(f); $('filters').append(b);
+    }
+    function openCase(i){
+      active=i; const w=works[i];
+      $('tag').textContent=w.type+' / CASE 00'+(i+1);
+      $('title').textContent=w.name; $('author').textContent=w.author+' · '+w.role;
+      $('description').textContent=w.text; $('cover').className='detail-art art-'+i;
+      $('contact').hidden=true; $('offer').hidden=false; $('panel').showModal();
+    }
+    function draft(){
+      const {name:n,author:a}=works[active];
+      $('message').value={
+        ru:`Привет, ${a}! Мне понравился твой проект «${n}» в NEUROFRAME. Хочу предложить сотрудничество. Обсудим идею?`,
+        en:`Hi ${a}! I loved your project “${n}” on NEUROFRAME. I'd love to collaborate. Can I share an idea?`,
+        es:`¡Hola, ${a}! Me encantó tu proyecto «${n}» en NEUROFRAME. Me gustaría colaborar contigo. ¿Te cuento mi idea?`,
+        zh:`你好，${a}！我很喜欢你在 NEUROFRAME 上的作品《${n}》。想和你合作，可以聊聊我的想法吗？`,
+        fr:`Bonjour ${a} ! J’ai adoré ton projet « ${n} » sur NEUROFRAME. J’aimerais collaborer avec toi. On en parle ?`
+      }[$('lang').value];
+      $('status').textContent='Демо: сообщение не отправляется реальному человеку.';
+    }
+    $('featured').onclick=()=>openCase(0);
+    $('close').onclick=()=>$('panel').close();
+    $('offer').onclick=()=>{ $('offer').hidden=true; $('contact').hidden=false; draft(); $('lang').focus(); };
+    $('lang').onchange=draft;
+    $('copy').onclick=async()=>{
+      try{await navigator.clipboard.writeText($('message').value); $('status').textContent='Скопировано. Сообщение не отправлено.';}
+      catch{ $('message').focus(); $('message').select(); $('status').textContent='Текст выделен — скопируй его вручную.'; }
+    };
+    render('Все');
+  </script>
+</body>
+</html>
