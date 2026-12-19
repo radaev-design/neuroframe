@@ -556,6 +556,7 @@ function showcase(){
       go('feed');$('catalogTitle').scrollIntoView({block:'start'})
     },'lime'))
   }else box.append(btn('Создать первый кейс',()=>editor(),'lav'));
+  if(current)box.append(btn('Скачать публичный кейс ↓',()=>exportCase(current),'lav'));
   if(current)box.append(btn('Убрать из каталога',()=>{
     try{localStorage.removeItem(K.showcase)}catch{status.textContent='Не удалось изменить хранилище.';return}
     render();showcase()
