@@ -564,6 +564,65 @@ function showcase(){
   box.append(status)
 }
 
+  function exportCase(w){
+  // Копируем только данные витрины. Черновик и остальной профиль не экспортируются.
+  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+
+  const links=[];
+  for(const [channel,base] of Object.entries(channels)){
+    const handle=me?.contacts?.[channel];
+    if(typeof handle!=='string'||!/^[A-Za-z0-9_][A-Za-z0-9_.]{0,63}$/.test(handle))continue;
+    links.push(`<a class="button" href="${base}${encodeURIComponent(handle)}" target="_blank" rel="noopener noreferrer">${escape(channel)} ↗</a>`)
+  }
+
+  const cover=typeof w.cover==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(w.cover)
+    ? `<img class="cover" src="${w.cover}" alt="Обложка проекта: ${escape(w.title)}">` : '';
+
+  const page=`<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#181916">
+<title>${escape(w.title)} — ${escape(w.author)} | NEUROFRAME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#181916;color:#f4f0e5;font:16px/1.55 system-ui,sans-serif}
+main{width:min(920px,calc(100% - 32px));margin:auto;padding:22px 0 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:36px}
+header b,small{font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+a{color:inherit}a:focus-visible{outline:3px solid #dcb9e7;outline-offset:4px}
+h1{font-size:clamp(42px,8vw,96px);line-height:.98;letter-spacing:-.07em;margin:14px 0;overflow-wrap:anywhere}
+h2{font-size:24px;letter-spacing:-.04em;margin:0 0 8px}
+p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cover{display:block;width:100%;height:auto;border-radius:24px;margin:24px 0}
+.meta{color:#c7cab9}.tag,.button{display:inline-block;padding:8px 15px;border-radius:99px}
+.tag{background:#d3e797;color:#23281b;font-weight:700}
+section{padding:22px 0;border-top:1px solid #ffffff28;margin-top:22px}
+.button{background:#debae8;color:#251d26;text-decoration:none;font-weight:700;margin:6px 6px 0 0}
+@media(min-width:760px){main{padding-top:36px}.details{display:grid;grid-template-columns:2fr 1fr;gap:38px}}
+</style>
+</head>
+<body><main>
+<header><b>NEUROFRAME</b><a href="./index.html">В каталог ↗</a></header>
+<span class="tag">${escape(w.type)}</span>
+<h1>${escape(w.title)}</h1>
+<p class="meta">Автор: ${escape(w.author)}</p>
+${cover}
+<div class="details">
+<section><h2>О проекте</h2><p>${escape(w.story||'Автор пока не добавил описание.')}</p></section>
+${w.role?`<section><h2>Роль автора</h2><p>${escape(w.role)}</p></section>`:''}
+</div>
+${links.length?`<section><small>Collaboration</small><h2>Предложить сотрудничество</h2>${links.join('')}</section>`:''}
+</main></body></html>`;
+
+  const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;a.download='case.html';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
 // Старт и прямые ссылки на демо-кейсы.
 function linked(){
   const w=works.find(x=>'#'+x.id===location.hash);
